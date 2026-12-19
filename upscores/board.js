@@ -495,6 +495,24 @@ function setup(isNew = false, game = state.c.game) {
   };
   for (const k of ['minutes', 'shot', 'extra', 'fast']) f[k].oninput = () => (f.preset.value = 'Custom');
 }
+function confirmReset() {
+  openPanel(
+    'Reset match?',
+    `<p>Return to 0–0, restore both clocks and extensions, and clear this match’s rack log. Players, settings and previous matches stay saved.</p>
+     <div class="row"><button id="cancelReset" class="secondary">Cancel</button>
+     <button id="confirmReset" class="action">Reset match</button></div>`,
+  );
+  $('cancelReset').onclick = closePanel;
+  $('confirmReset').onclick = () => {
+    tick();
+    checkpoint();
+    state = fresh(state.c);
+    changed();
+    closePanel();
+    toast('Match reset · Undo to restore');
+  };
+}
+$('resetMatch').onclick = confirmReset;
 $('new').onclick = () => setup(true);
 $('settings').onclick = $('profile').onclick = $('race').onclick = () => setup();
 for (const game of [8, 10])
@@ -534,7 +552,7 @@ function result() {
        ? `<p>Keep the draw or play a six-ball shootout. Start on cue contact. Fastest clearance wins.</p><button class="action" id="startRace">${r.length === 2 ? 'Restart shootout' : 'Start · ' + names[r.length]}</button>`
        : ''
  }
- ${!state.attempt ? '<button id="again" class="secondary">New match</button><button id="back">Back to board</button>' : ''}`,
+ ${!state.attempt ? '<button id="again" class="secondary">New match</button><button id="resetResult" class="secondary">Reset match</button><button id="back">Back to board</button>' : ''}`,
   );
   if (state.attempt) {
     $('finish').onclick = () => {
@@ -562,6 +580,7 @@ function result() {
         result();
       };
     $('again').onclick = () => setup(true);
+    $('resetResult').onclick = confirmReset;
     $('back').onclick = closePanel;
   }
 }
@@ -587,6 +606,7 @@ $('help').onclick = () =>
  <p><b>Extension</b> adds time once per player per rack. Sound cues mark 10 and 5 seconds and expiry. Call time fouls manually. Pause all stops both clocks. Tap the match time to adjust it.</p>
  <p><b>Score a rack with +.</b> Both clocks pause until the next break. Undo restores the previous score and clocks. The race target or match expiry ends play. A tie can go to a six-ball shootout.</p>
  <p><b>Masters</b> switches to 15 seconds on the next shot in the final 10 minutes. US League keeps 30-second shots throughout.</p>
+ <p><b>Reset match</b> starts over with the same players and settings. Use Undo to restore the last match, or New match to save a result in History.</p>
  <p><b>Keys</b> &nbsp; Space · both clocks &nbsp; S · shot &nbsp; R · reset shot &nbsp; B · switch break &nbsp; U · undo</p>
  <p>Independent scorekeeper by James Networks. Use one timekeeping tab. Your matches stay in this browser.</p>`,
   );

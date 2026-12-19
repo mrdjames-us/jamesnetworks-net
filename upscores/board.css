@@ -999,3 +999,37 @@ label {
     font-size: 11px;
   }
 }
+#resetMatch {
+  color: #ffab94;
+  font-size: 14px;
+}
+@media (max-width: 1070px) {
+  .tools button:not(#resetMatch) {
+    font-size: 0;
+    padding: 0 10px;
+  }
+  #resetMatch {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+}
+@media (max-width: 735px) {
+  #resetMatch svg {
+    display: none;
+  }
+}
+@media (max-width: 610px) {
+  .rack {
+    left: 2px;
+    transform: none;
+  }
+  #resetMatch {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+  #resetMatch svg {
+    display: block;
+    width: 16px;
+  }
+}
