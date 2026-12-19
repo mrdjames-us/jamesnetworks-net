@@ -17,6 +17,7 @@ const JN_ORIGIN = `https://${JN_WWW}`;
 
 const LAB_PREFIXES = [
   "/pool",
+  "/upscores",
   "/cipherladder",
   "/netnudge",
   "/flowscout",

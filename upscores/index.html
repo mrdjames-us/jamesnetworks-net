@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>UP Scores · Pool Scorekeeper | James Networks</title>
+    <meta
+      name="description"
+      content="Score 8-ball or 10-ball with match and shot clocks, per-player extensions and a six-ball shootout."
+    />
+    <link rel="icon" href="./rack.svg" />
+    <link rel="stylesheet" href="./board.css" />
+    <script defer src="./board.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1>
+          <img src="./rack.svg" alt="" /><span>UP<b>SCORES</b></span>
+        </h1>
+        <nav>
+          <button id="sound" aria-label="Mute sound"></button>
+          <button id="screen" aria-label="Full screen" data-icon="screen"></button>
+          <button id="settings" aria-label="Match settings" data-icon="gear"></button>
+          <button id="new" data-icon="plus">New match</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="toolbar">
+        <div class="modes">
+          <button id="eight"><i>8</i>8-Ball</button>
+          <button id="ten"><i>10</i>10-Ball</button>
+        </div>
+        <div class="rack"><span id="rack"></span><button id="race"></button></div>
+        <div class="tools">
+          <button id="undo" data-icon="undo">Undo</button
+          ><button id="history" data-icon="history">History</button>
+        </div>
+      </div>
+      <section id="board" aria-label="Match scoreboard">
+        <template id="player">
+          <article>
+            <button class="name"><span></span></button>
+            <div class="marker"></div>
+            <strong class="score">0</strong>
+            <div class="points">
+              <button data-icon="minus"></button><button data-icon="plus"></button>
+            </div>
+            <button class="extend"></button>
+          </article>
+        </template>
+        <section class="timers">
+          <button id="match" title="Adjust match time">
+            <span class="label"><i></i><span id="status">Match clock</span></span
+            ><strong id="time">30:00</strong>
+          </button>
+          <button id="dial" aria-label="Toggle shot clock">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <circle cx="120" cy="120" r="114" stroke="#2c3138" stroke-width="8" fill="none" />
+              <circle
+                id="progress"
+                cx="120"
+                cy="120"
+                r="114"
+                pathLength="1"
+                stroke-dasharray="1"
+                stroke-width="8"
+                stroke-linecap="round"
+                fill="none"
+                transform="rotate(-90 120 120)"
+              />
+              <g id="ticks"></g>
+            </svg>
+            <strong id="seconds">30</strong><span class="label" id="shotLabel">Shot clock</span>
+          </button>
+          <button id="all" class="action"></button>
+          <div class="shotControls">
+            <button id="shot"></button><button id="reset" data-icon="reset">Reset shot</button>
+          </div>
+        </section>
+      </section>
+      <footer>
+        <button id="profile" data-icon="timer"><span></span></button>
+        <button id="switch" data-icon="swap">Switch break</button>
+        <button id="help" data-icon="help">How to play</button>
+      </footer>
+    </main>
+    <dialog aria-labelledby="heading">
+      <div class="top">
+        <h2 id="heading"></h2>
+        <button id="close" data-icon="close" aria-label="Close"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

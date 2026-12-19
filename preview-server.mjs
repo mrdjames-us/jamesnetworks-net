@@ -28,7 +28,7 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 
-const LAB = ["/pool", "/cipherladder", "/netnudge", "/flowscout", "/mocks"];
+const LAB = ["/pool", "/upscores", "/cipherladder", "/netnudge", "/flowscout", "/mocks"];
 const STATIC = /\.(css|js|svg|jpg|jpeg|png|webp|gif|ico|xml|txt|json|woff2)$/i;
 
 function startsWithPrefix(pathname, prefix) {
@@ -105,6 +105,12 @@ function notFoundFile() {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || "/", "http://127.0.0.1");
   const pathname = url.pathname;
+
+  if (pathname === "/upscores") {
+    res.writeHead(308, { Location: "/upscores/" + url.search });
+    res.end();
+    return;
+  }
 
   if (pathname === "/goldenbench" || pathname.startsWith("/goldenbench/")) {
     res.writeHead(301, { Location: "/" });
