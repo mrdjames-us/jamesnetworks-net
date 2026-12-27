@@ -2,6 +2,8 @@
   "personal": [
     {
       "title": "Henry County Consulting",
+      "icon": "briefcase",
+      "light": "gold",
       "badge": "Live",
       "domain": "henrycountyconsulting.com",
       "href": "https://www.henrycountyconsulting.com/",
@@ -12,6 +14,8 @@
     },
     {
       "title": "AI for Missouri",
+      "icon": "spark",
+      "light": "violet",
       "badge": "Live",
       "domain": "aiformissouri.com",
       "href": "https://www.aiformissouri.com/",
@@ -22,6 +26,8 @@
     },
     {
       "title": "DJ Prints 3D",
+      "icon": "cube",
+      "light": "aqua",
       "badge": "Live",
       "domain": "djprints3d.com",
       "href": "https://www.djprints3d.com/",
@@ -32,6 +38,8 @@
     },
     {
       "title": "APA Captain",
+      "icon": "trophy",
+      "light": "aqua",
       "badge": "Live",
       "domain": "apacaptain.jamesnetworks.net",
       "href": "https://apacaptain.jamesnetworks.net/",
@@ -42,6 +50,8 @@
     },
     {
       "title": "APA 9-Ball Scorer",
+      "icon": "nine",
+      "light": "gold",
       "badge": "Demo",
       "domain": "www.9ballscores.com",
       "href": "https://www.9ballscores.com/",
@@ -52,6 +62,8 @@
     },
     {
       "title": "APA 8-Ball Scorer",
+      "icon": "eight",
+      "light": "violet",
       "badge": "Demo",
       "domain": "8ballscores.jamesnetworks.net",
       "href": "https://8ballscores.jamesnetworks.net/",
@@ -62,6 +74,8 @@
     },
     {
       "title": "Pool Hub",
+      "icon": "pool",
+      "light": "mint",
       "badge": "Live",
       "domain": "jamesnetworks.net/pool",
       "href": "/pool/",
@@ -72,6 +86,8 @@
     },
     {
       "title": "FlowScout",
+      "icon": "workflow",
+      "light": "mint",
       "badge": "Live",
       "domain": "jamesnetworks.net/flowscout",
       "href": "/flowscout/",
@@ -82,6 +98,8 @@
     },
     {
       "title": "TheCipherLadder",
+      "icon": "lock",
+      "light": "gold",
       "badge": "Live",
       "domain": "jamesnetworks.net/cipherladder",
       "href": "/cipherladder/",
@@ -92,6 +110,8 @@
     },
     {
       "title": "NetNudge",
+      "icon": "globe",
+      "light": "aqua",
       "badge": "Live",
       "domain": "jamesnetworks.net/netnudge",
       "href": "/netnudge/",
@@ -102,6 +122,8 @@
     },
     {
       "title": "Doll House Furniture 3D Builder",
+      "icon": "house",
+      "light": "coral",
       "badge": "Live",
       "domain": "jamesnetworks.net/dollhouse",
       "href": "/dollhouse/",

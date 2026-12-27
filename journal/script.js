@@ -2,6 +2,15 @@
   const year = document.getElementById("year");
   if (year) year.textContent = String(new Date().getFullYear());
 
+  const motion = document.querySelector(".glow-motion");
+  if (motion) {
+    motion.hidden = false;
+    motion.addEventListener("click", () => {
+      const paused = motion.closest(".gate").classList.toggle("glow-paused");
+      motion.setAttribute("aria-label", paused ? "Resume icon motion" : "Pause icon motion");
+    });
+  }
+
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.getElementById("site-nav");
   if (toggle && nav) {
