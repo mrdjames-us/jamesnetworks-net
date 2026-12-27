@@ -73,6 +73,7 @@ function wantsJournal(request, url, host) {
 }
 
 function mapJournalPath(pathname) {
+  if (pathname === "/tric-judge.html") return "/journal/tric-judge/";
   if (pathname === "/rss.xml" || pathname === "/feed.xml") return "/journal/rss.xml";
   if (pathname === "/sitemap.xml") return "/journal/sitemap.xml";
   if (pathname === "/robots.txt") return "/journal/robots.txt";
