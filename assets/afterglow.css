@@ -1,0 +1,144 @@
+/* Light from the icon spills onto the original workshop artwork. */
+[data-light="gold"] { --glow: 255 176 50; }
+[data-light="aqua"] { --glow: 56 222 255; }
+[data-light="mint"] { --glow: 62 255 181; }
+[data-light="coral"] { --glow: 255 110 89; }
+[data-light="violet"] { --glow: 187 139 255; }
+
+.app-card .app-thumb, .shelf .shelf-art, .page-home .gate { position: relative; }
+.jn-glow {
+  pointer-events: none;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: 1rem;
+  bottom: 1rem;
+  width: 3.25rem;
+  aspect-ratio: 1;
+  border-radius: 26%;
+  border: 1px solid rgb(var(--glow) / .8);
+  color: color-mix(in srgb, rgb(var(--glow)), white 42%);
+  background:
+    linear-gradient(145deg, #ffffff1a, transparent 50%),
+    radial-gradient(circle, rgb(var(--glow) / .16), transparent 72%), #081016;
+  box-shadow:
+    inset 0 0 14px rgb(var(--glow) / .27), inset 0 1px #fff4,
+    0 0 6px rgb(var(--glow) / .45), 0 0 35px rgb(var(--glow) / .28),
+    0 8px 17px #0009;
+}
+.app-thumb .jn-glow:only-child {
+  width: 4.5rem;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+}
+.app-thumb:has(.jn-glow:only-child) {
+  background: radial-gradient(ellipse at center, #203043, #090f17 85%);
+}
+.jn-glow svg {
+  width: 55%;
+  aspect-ratio: 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgb(var(--glow))) drop-shadow(0 0 7px rgb(var(--glow) / .8));
+}
+
+.page-home .brand-logo { box-shadow: 0 0 16px #ffc25345; }
+.page-home .golden-door {
+  border-color: rgb(var(--glow) / .48);
+  box-shadow: 0 16px 36px #0007, 0 0 32px rgb(var(--glow) / .08);
+}
+.page-home .golden-door:is(:hover,:focus-visible) {
+  border-color: rgb(var(--glow));
+  box-shadow: 0 16px 36px #0007, 0 0 38px rgb(var(--glow) / .2);
+}
+.page-home .golden-door:focus-visible { outline: 2px solid rgb(var(--glow)); outline-offset: 4px; }
+.golden-door .jn-glow {
+  width: clamp(3.4rem, 6.4vw, 5rem);
+  top: 47%;
+  left: 50%;
+  bottom: auto;
+  translate: -50% -50%;
+  z-index: 1;
+  box-shadow: inset 0 0 22px rgb(var(--glow) / .26),
+    0 0 6px rgb(var(--glow) / .64), 0 0 56px rgb(var(--glow) / .48), 0 10px 26px #000c;
+}
+.golden-door .jn-glow::before,
+.golden-door .jn-glow::after {
+  content: "";
+  position: absolute;
+  inset: -36%;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--glow) / .32);
+  background: radial-gradient(circle at 50% 2.5%, white 1px, rgb(var(--glow)) 2px, transparent 5px);
+  filter: drop-shadow(0 0 4px rgb(var(--glow)));
+}
+.golden-door .jn-glow::after {
+  inset: -54%;
+  border-style: dashed;
+  border-color: rgb(var(--glow) / .23);
+  rotate: 155deg;
+}
+
+.glow-motion {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--gold);
+  cursor: pointer;
+}
+.glow-motion::before { content: ""; height: 13px; width: 10px; border-inline: 3px solid; }
+.glow-paused .glow-motion::before {
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-left: 11px solid;
+  border-right: 0;
+  margin-left: 3px;
+}
+@keyframes jn-drift {
+  0%,100% { transform: translateY(-6%) rotate(-3deg); }
+  50% { transform: translateY(6%) rotate(3deg); }
+}
+@keyframes jn-orbit { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .glow-motion:not([hidden]) { display: grid; place-items: center; }
+  .gate:has(.glow-motion:not([hidden])) .jn-glow {
+    animation: jn-drift 5s ease-in-out var(--delay,0s) infinite;
+  }
+  .golden-door:nth-child(2) { --delay: -2s; }
+  .gate:has(.glow-motion:not([hidden])) .jn-glow::before {
+    animation: jn-orbit 10s linear var(--delay,0s) infinite;
+  }
+  .gate:has(.glow-motion:not([hidden])) .jn-glow::after {
+    animation: jn-orbit 17s linear var(--delay,0s) infinite reverse;
+  }
+  .page-home .gate.glow-paused .jn-glow,
+  .page-home .gate.glow-paused .jn-glow::before,
+  .page-home .gate.glow-paused .jn-glow::after { animation-play-state: paused; }
+  .jn-glow { transition: scale .28s, filter .28s; }
+  :is(.golden-door,.app-card,.shelf):is(:hover,:focus-within) .jn-glow {
+    scale: 1.09;
+    filter: brightness(1.18);
+  }
+}
+@media (max-width: 880px) {
+  .page-home .gate-lead { padding-top: .5rem; }
+  .glow-motion { top: -.4rem; }
+}
+@media (max-width: 420px) {
+  .golden-door .jn-glow { width: 2.95rem; top: 40%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-home .golden-door:is(:hover,:focus-visible),
+  .page-home .golden-door:is(:hover,:focus-visible) img,
+  .page-work .app-card:hover, .shelves .shelf:is(:hover,:focus-visible) { transform: none; }
+}

@@ -642,22 +642,32 @@ function renderLibraryDetail(entry, extras = "") {
 }
 
 
+const glowStyles = '<link rel="stylesheet" href="/assets/afterglow.css" />';
+
+function glowIcon(icon = "cube", light = "gold") {
+  return `<span aria-hidden="true" class="jn-glow" data-light="${escapeHtml(light)}">
+          <svg viewBox="0 0 32 32"><use href="/assets/afterglow.svg#${escapeHtml(icon)}" /></svg>
+        </span>`;
+}
+
 function renderHomeDoors() {
   return `
     <div class="doors">
-      <a class="golden-door" href="/work/">
+      <a class="golden-door" href="/work/" data-light="gold">
         <span class="golden-door-art">
           <img src="/assets/gate-built.jpg" width="1728" height="1152" alt="" />
         </span>
+        ${glowIcon("cube", "gold")}
         <span class="golden-door-caption">
           <span class="golden-door-label">Personal portfolio</span>
           <span class="golden-door-hint">Projects I've shipped</span>
         </span>
       </a>
-      <a class="golden-door" href="/msp/">
+      <a class="golden-door" href="/msp/" data-light="aqua">
         <span class="golden-door-art">
           <img src="/assets/gate-msp.jpg" width="1728" height="1152" alt="" />
         </span>
+        ${glowIcon("terminal", "aqua")}
         <span class="golden-door-caption">
           <span class="golden-door-label">MSP education</span>
           <span class="golden-door-hint">Prompts, skills, short videos</span>
@@ -721,9 +731,14 @@ function renderCards(items, extraClass = "") {
       const tags = (item.tags || [])
         .map((t) => `<li>${escapeHtml(t)}</li>`)
         .join("");
+      const hasImage = item.image && (!item.image.startsWith("/assets/") ||
+        fs.existsSync(path.join(ROOT, "..", item.image)));
+      const image = hasImage
+        ? `\n          <img src="${escapeHtml(item.image)}" width="640" height="360" alt="${escapeHtml(item.alt || "")}" />`
+        : "";
       return `<article class="app-card">
         <div class="app-thumb">
-          <img src="${escapeHtml(item.image)}" width="640" height="360" alt="${escapeHtml(item.alt || "")}" />
+          ${glowIcon(item.icon, item.light)}${image}
         </div>
         <div class="app-top">
           <span class="app-badge">${escapeHtml(item.badge || "Live")}</span>
@@ -971,6 +986,7 @@ function renderHome(posts) {
         <h1>Built in brass & bits.</h1>
         <div class="gate-line">${home.html}</div>
       </header>
+      <button class="glow-motion" type="button" aria-label="Pause icon motion" hidden></button>
       ${renderHomeDoors()}
     </section>`;
 
@@ -978,7 +994,7 @@ function renderHome(posts) {
     title: SITE.name,
     description: home.description || SITE.description,
     path: "/",
-    extraHead,
+    extraHead: `${extraHead}\n  ${glowStyles}`,
     bodyClass: "page-home",
     content,
   });
@@ -1231,6 +1247,7 @@ write(
     title: work.title,
     description: work.description,
     path: "/work/",
+    extraHead: glowStyles,
     bodyClass: "page-work",
     content: `${work.html ? `<div class="prose page-prose">${work.html}</div>` : ""}${renderBuiltBlock("personal")}`,
   })

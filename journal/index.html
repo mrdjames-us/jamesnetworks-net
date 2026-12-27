@@ -68,6 +68,7 @@
   ]
 }
   </script>
+  <link rel="stylesheet" href="/assets/afterglow.css" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -111,20 +112,27 @@
         <h1>Built in brass & bits.</h1>
         <div class="gate-line"><p>Using AI the way it was meant to be used.</p></div>
       </header>
+      <button class="glow-motion" type="button" aria-label="Pause icon motion" hidden></button>
       
     <div class="doors">
-      <a class="golden-door" href="/work/">
+      <a class="golden-door" href="/work/" data-light="gold">
         <span class="golden-door-art">
           <img src="/assets/gate-built.jpg" width="1728" height="1152" alt="" />
+        </span>
+        <span aria-hidden="true" class="jn-glow" data-light="gold">
+          <svg viewBox="0 0 32 32"><use href="/assets/afterglow.svg#cube" /></svg>
         </span>
         <span class="golden-door-caption">
           <span class="golden-door-label">Personal portfolio</span>
           <span class="golden-door-hint">Projects I've shipped</span>
         </span>
       </a>
-      <a class="golden-door" href="/msp/">
+      <a class="golden-door" href="/msp/" data-light="aqua">
         <span class="golden-door-art">
           <img src="/assets/gate-msp.jpg" width="1728" height="1152" alt="" />
+        </span>
+        <span aria-hidden="true" class="jn-glow" data-light="aqua">
+          <svg viewBox="0 0 32 32"><use href="/assets/afterglow.svg#terminal" /></svg>
         </span>
         <span class="golden-door-caption">
           <span class="golden-door-label">MSP education</span>
