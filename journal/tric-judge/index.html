@@ -1,0 +1,120 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Tric Judge</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:0 4% 60px;background:#101616;color:#f4f6ec;font:16px/1.5 system-ui;color-scheme:dark}header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:23px 0;border-bottom:1px solid #354140;font-size:23px;letter-spacing:-1px}header small{margin-left:auto;letter-spacing:0}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-1.6px;margin:28px 0 12px}h2{font-size:20px;margin:6px 0 12px}small,p,summary{font-size:14px;color:#b7c6c3}button,input,select,.btn{font:inherit;color:inherit;border:1px solid #455452;background:#202b2a;border-radius:12px;padding:10px 14px;max-width:100%}button,.btn,summary{cursor:pointer}button:hover,.btn:hover,button.on{border-color:#bef4af;background:#324435}button:disabled{opacity:.45;cursor:default}.green,.green:hover{background:#bef4af;color:#142117;font-weight:650}main,#pair{display:grid;grid-template-columns:1.8fr 1fr;gap:16px;margin:20px 0}section,aside,article{min-width:0;background:#192221;border:1px solid #33403e;padding:18px;border-radius:20px}#frame{overflow:auto;max-height:65vh;border-radius:12px;background:#080f0d;position:relative}canvas{width:100%;display:block;cursor:crosshair}#tools{margin:15px 0 8px}#tools button{padding:8px 11px}#big{color:#ffb557;font-size:58px;letter-spacing:-3px;line-height:1.25}#bar,.track{height:12px;background:#384340;border-radius:20px;overflow:hidden;display:flex;margin:15px 0}#progress{background:#ffb557}#stats div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #34403d;font-variant-numeric:tabular-nums}#status{color:#ffcd86}#target{width:80px}#plant{width:165px}#records{display:flex;gap:14px;overflow:auto}article{min-width:190px;max-width:240px}img{width:100%;border-radius:10px}article img{height:115px;object-fit:contain;background:#0b1211}article button{font-size:14px;padding:7px}#pair{grid-template-columns:1fr 1fr}#note{color:#bef4af}#tag{margin-left:auto}dialog{max-width:94vw;background:#192221;color:white;border-radius:18px}video{max-height:62vh;width:100%}#save{width:100%}details{margin-top:16px}input[type=range]{width:110px;padding:0;accent-color:#bef4af} @media(max-width:800px){main{grid-template-columns:1fr}section,aside{padding:12px}header small{font-size:12px}button,.btn{padding:9px}#tag{margin:0}}
+</style>
+<header><svg viewBox="0 0 36 36" width="36" fill="none" stroke="#bef4af" stroke-width="2.6"><circle cx="16" cy="16" r="12"/><path d="M25 25L34 34M10 17a6 6 0 0 1 6-7"/><circle cx="18" cy="18" r="3" fill="#ffb557" stroke="none"/></svg><b>Tric Judge</b><small>● &nbsp; On-device analysis</small></header>
+<h1>Inspect a photo</h1>
+<nav><button class=green id=upload>＋ Upload photo</button><input hidden type=file id=file accept="image/*"><button id=cam>Use camera</button><button id=demo>Try sample</button><label id=tag>Plant <input id=plant list=plants value="Plant 1" maxlength=50></label><datalist id=plants></datalist></nav>
+<div id=note role=status></div>
+<main><section>
+<div class=line style="margin-bottom:12px"><b id=source>Synthetic sample</b><label style="margin-left:auto">Zoom <input id=zoom type=range min=1 max=6 step=.25 value=1></label><label><input id=marks checked type=checkbox> Rings</label></div>
+<div id=frame><canvas id=view></canvas></div>
+<nav id=tools></nav>
+<p>Choose a label, then tap a ring to correct it or an empty spot to add a head. Zoom in and scroll to inspect. Skip anything you can’t identify.</p>
+<nav><button id=undo>Undo</button><button id=clear>Clear marks</button><button id=again>Reanalyze</button></nav>
+<details><summary>How the estimate works</summary><p>The detector searches for round, bright edges at several sizes. Color and brightness suggest initial labels. After you label at least two examples per class, a nearest-neighbor model uses your examples when you reanalyze. Saved examples stay with that plant in this browser. Reanalysis replaces automatic marks and keeps your edits.</p><p>Reflections, warm lighting, overlapping heads and background details can fool the detector. Check every ring and add missed heads. Percentages cover labeled heads in this image only. This experimental tool has no validated accuracy.</p></details>
+</section>
+<aside><small>AMBER ESTIMATE</small><div id=big>—</div><div class=line><label>Target <input id=target type=number min=1 max=100 value=10> %</label></div><div class=track><div id=progress></div></div><div id=status role=status></div>
+<h2 style="margin-top:25px">Head count</h2><div id=bar></div><div id=stats></div><p id=warning></p><p id=model></p><button class=green id=save>Save to history</button></aside></main>
+<h2 id=heading>Photo history</h2><small>Saved in this browser on this device. Select two photos to compare. Clearing site data removes history.</small>
+<div id=pair></div><div id=records></div>
+<dialog id=dialog><video playsinline muted autoplay id=video></video><nav><select id=devices aria-label="Camera"></select><button id=snap class=green>Capture</button><button id=closeCam>Cancel</button></nav></dialog>
+<script>
+const $=id=>document.getElementById(id),v=$('view'),ctx=v.getContext('2d'),raw=document.createElement('canvas'),c=raw.getContext('2d',{willReadFrequently:true}),colors=['#72dcff','#f3f5ee','#ffb557','#ff9696'],names=['Clear','Cloudy','Amber','Remove']
+let W,H,D,pts=[],past=[],mode=2,sample=true,issues='',records=[],db,selected=[],trained=false,stream,dirty=false
+const plant=()=>$('plant').value.trim()||'Plant 1',local=()=>records.filter(a=>a.plant===plant()),note=t=>$('note').textContent=t
+function size(w,h){W=v.width=raw.width=w;H=v.height=raw.height=h;$('zoom').value=1;v.style.width='100%';$('marks').checked=true}
+function example(){
+size(960,600)
+let seed=41,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+c.fillStyle='#172c24';c.fillRect(0,0,W,H)
+for(let i=0;i<100;i++){let x=rand()*W,y=rand()*H,r=rand()*140,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#829f5122');g.addColorStop(1,'#15282500');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+for(let i=0;i<40;i++){let x=57+i%8*120+rand()*30-15,y=52+Math.floor(i/8)*118+rand()*34-17,r=23+rand()*14,k=[3,18,29].includes(i)?2:i%4===0?0:1
+c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-15,y+50,x+27,y+78);c.lineWidth=r*.46;c.strokeStyle='#b6c59e66';c.stroke()
+let g=c.createRadialGradient(x-r*.28,y-r*.35,1,x,y,r);['#ffffff',['#b0c7bf','#fffbea','#ffce70'][k],['#566f66','#c4c7b5','#a65b1e'][k],['#c1dcd2','#eef1de','#ffbd51'][k]].forEach((s,j)=>g.addColorStop([0,.19,.83,1][j],s));c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+start(true)}
+function feature(x,y,r){let R=0,G=0,B=0,n=0
+for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){if(i*i+j*j>10)continue;let a=Math.round(x+i*r*.21),b=Math.round(y+j*r*.21);if(a<0||b<0||a>=W||b>=H)continue;let z=4*(a+b*W);R+=D[z];G+=D[z+1];B+=D[z+2];n++}
+return [R/n,G/n,B/n]}
+function detect(){
+let N=W*H,L=new Float32Array(N),dark=0,hot=0,sharp=0,candidates=[]
+for(let i=0;i<N;i++){let a=i*4,t=L[i]=.3*D[a]+.6*D[a+1]+.1*D[a+2];dark+=t<45;hot+=t>247;if(i>W)sharp+=Math.abs(t-L[i-1])+Math.abs(t-L[i-W])}
+issues=[hot/N>.07?'Possible glare.':'',dark/N>.72?'Very dark image.':'',sharp/N<4?'Low detail or possible blur.':''].join(' ').trim()
+let train=(sample?[]:local().flatMap(a=>a.examples||[])).concat(pts.filter(p=>p.manual&&p.k<3))
+trained=[0,1,2].every(k=>train.filter(p=>p.k===k).length>=2)
+for(let r of [5,7,10,14,20,24,28,33,39,54,75,104]){
+let offsets=f=>Array.from({length:16},(_,i)=>Math.round(Math.cos(i*Math.PI/8)*r*f)+W*Math.round(Math.sin(i*Math.PI/8)*r*f)),a=offsets(.86),b=offsets(1.28),m=Math.ceil(r*1.32),step=Math.max(2,Math.floor(r*.19))
+for(let y=m;y<H-m;y+=step)for(let x=m;x<W-m;x+=step){
+let z=y*W+x;if(L[z]<45)continue
+let num=0,sum=0;for(let j=0;j<16;j++){let d=L[z+a[j]]-L[z+b[j]];if(d>16)num++;sum+=Math.min(85,Math.max(-45,d))}
+if(num>=11&&sum>375)candidates.push({x,y,r,s:sum+num*45})}}
+let out=pts.filter(p=>p.manual)
+for(let p of candidates.sort((a,b)=>b.s-a.s)){
+if(out.length>=1200){issues+=' Detection limit reached.';break}
+if(out.some(q=>(q.x-p.x)**2+(q.y-p.y)**2<(.78*(q.r+p.r))**2))continue
+let f=p.f=feature(p.x,p.y,p.r),[R,G,B]=f
+if(G>R+30||R<60)continue
+p.k=R-B>40&&R-G>12&&G>B?2:(R+G+B)/3>160?1:0
+if(trained){let votes=[0,0,0];train.map(q=>[q.k,Math.hypot(...q.f.map((a,i)=>a-f[i]))]).sort((a,b)=>a[1]-b[1]).slice(0,3).forEach(([k,d])=>votes[k]+=1/(1+d));p.k=votes.indexOf(Math.max(...votes))}
+out.push(p)}
+pts=out;render()}
+function start(test){sample=test;past=[];pts=[];dirty=!test;note('');$('source').textContent=test?'Synthetic sample':'Your photo';D=c.getImageData(0,0,W,H).data;detect()}
+function counts(){return names.slice(0,3).map((_,i)=>pts.filter(p=>p.k===i).length)}
+function render(){
+ctx.drawImage(raw,0,0)
+let n=counts(),total=n.reduce((a,b)=>a+b),pct=i=>total?(100*n[i]/total).toFixed(1)+'%':'—',goal=+$('target').value,ratio=100*n[2]/total
+if($('marks').checked)for(let p of pts){if(p.k===3)continue;ctx.beginPath();ctx.arc(p.x,p.y,p.r+2,0,7);ctx.strokeStyle='#000a';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=colors[p.k];ctx.lineWidth=2;ctx.stroke();if(p.manual){ctx.fillStyle=colors[p.k];ctx.fillRect(p.x-3,p.y-3,6,6)}}
+$('big').textContent=pct(2);$('progress').style.width=(total&&goal>0?Math.min(100,100*ratio/goal):0)+'%'
+$('status').textContent=!total?'No heads counted. Tap to add.':!valid()?'Enter a target from 1 to 100.':(sample?'Sample · ':'')+(ratio>=goal?'Target reached · verify labels':'Below target')
+$('bar').innerHTML=n.map((a,i)=>'<div style="background:'+colors[i]+';width:'+pct(i)+'"></div>').join('')
+$('stats').innerHTML=n.map((a,i)=>'<div><span style="color:'+colors[i]+'">● '+names[i]+'</span><b>'+a+' &nbsp; '+pct(i)+'</b></div>').join('')+'<div>Total heads <b>'+total+'</b></div>'
+$('warning').textContent=sample?'Practice image only. Upload a microscope photo to save a reading.':issues+(total<30?' Small sample.':'')+' Review all rings before relying on this estimate.'
+$('model').textContent=trained?'Local classifier applied · check predictions':'Color estimates · label 2 of each class and reanalyze to train locally.'
+$('save').disabled=sample||!total||!valid()||!db;$('undo').disabled=!past.length}
+function valid(){return $('target').value!==''&&$('target').checkValidity()}
+function remember(){past.push(pts);if(past.length>40)past.shift();dirty=!sample}
+names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=(i===3?'× ':'● ')+name;b.style.color=colors[i];b.onclick=()=>{mode=i;for(let t of $('tools').children)t.classList.toggle('on',t===b)};$('tools').append(b);if(i===2)b.click()})
+v.onclick=e=>{let rect=v.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height
+let best=Infinity,hit;for(let p of pts){if(p.k===3)continue;let d=Math.hypot(x-p.x,y-p.y);if(d<best&&d<p.r+4){hit=p;best=d}}
+if(!hit&&mode===3)return
+remember();let p=hit||{x,y,r:Math.max(6,W/80)};pts=pts.filter(q=>q!==hit).concat({...p,k:mode,manual:true,f:p.f||feature(x,y,p.r)});$('marks').checked=true;render()}
+$('undo').onclick=()=>{if(past.length){pts=past.pop();dirty=!sample;render()}}
+$('clear').onclick=()=>{remember();pts=[];render()}
+$('again').onclick=()=>{remember();detect()}
+$('zoom').oninput=e=>v.style.width=e.target.value*100+'%'
+$('marks').onchange=render;$('target').oninput=render
+function ok(){return !dirty||confirm('Replace the unsaved photo and its marks?')}
+$('demo').onclick=()=>{if(ok())example()}
+function loadImg(im,w,h){let s=Math.min(1,1800/Math.max(w,h));size(Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)));c.drawImage(im,0,0,W,H);start(false)}
+$('upload').onclick=()=>$('file').click()
+$('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f||!ok())return;let url=URL.createObjectURL(f);try{let im=new Image;im.src=url;await im.decode();loadImg(im,im.width,im.height)}catch{note('Cannot open image. Try JPEG or PNG.')}finally{URL.revokeObjectURL(url)}}
+function stop(){stream?.getTracks().forEach(t=>t.stop())}
+async function camera(id){stop();try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'environment'}})}});$('video').srcObject=stream;if(!$('dialog').open)$('dialog').showModal()
+let devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');$('devices').replaceChildren(...devices.map((d,i)=>new Option(d.label||'Camera '+(i+1),d.deviceId)));$('devices').value=stream.getVideoTracks()[0].getSettings().deviceId}catch{stop();$('dialog').close();note('Camera unavailable. Allow camera access or upload a saved photo.')}}
+$('cam').onclick=()=>{if(ok())camera()};$('devices').onchange=e=>camera(e.target.value);$('dialog').onclose=stop;$('closeCam').onclick=()=>$('dialog').close();$('snap').onclick=()=>{let a=$('video');if(a.videoWidth){loadImg(a,a.videoWidth,a.videoHeight);$('dialog').close()}}
+</script>
+<script>
+function historyView(){
+$('plants').replaceChildren(...[...new Set(records.map(a=>a.plant))].map(a=>new Option(a,a)))
+$('heading').textContent=plant()+' · Photo history'
+$('records').replaceChildren();$('pair').replaceChildren()
+for(let a of local()){
+let box=document.createElement('article'),img=new Image;img.src=a.image;img.alt='Saved close-up'
+let label=new Date(a.id).toLocaleString()+' · '+a.pct+'% amber'
+let b=document.createElement('button'),del=document.createElement('button')
+b.textContent=selected.includes(a.id)?'Deselect':'Compare';b.onclick=()=>{selected=selected.includes(a.id)?selected.filter(i=>i!==a.id):selected.slice(-1).concat(a.id);historyView()}
+del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this saved photo and its training examples?')){let t=db.transaction('photos','readwrite');t.objectStore('photos').delete(a.id);t.oncomplete=()=>{records=records.filter(q=>q!==a);selected=selected.filter(i=>i!==a.id);historyView()}}}
+let p=document.createElement('p');p.textContent=a.n.join(' / ')+' clear, cloudy, amber · '+a.goal+'% target'
+box.append(img,label,p,b,' ',del);$('records').append(box)
+if(selected.includes(a.id)){let div=document.createElement('div');div.append(img.cloneNode(),label);$('pair').append(div)}}
+if(!local().length)$('records').textContent='No saved photos yet.'}
+$('plant').onchange=()=>{selected=[];historyView();if(!sample)note('Reanalyze to use this plant’s saved examples.')}
+$('save').onclick=()=>{
+let n=counts(),a={id:Date.now(),image:raw.toDataURL('image/jpeg',.94),plant:plant(),goal:+$('target').value,n,pct:(100*n[2]/n.reduce((x,y)=>x+y)).toFixed(1),examples:pts.filter(p=>p.manual&&p.k<3)}
+let t=db.transaction('photos','readwrite');$('save').disabled=true;t.objectStore('photos').add(a);t.oncomplete=()=>{dirty=false;records.unshift(a);historyView();note('Saved to '+a.plant+' · '+a.pct+'% amber');render()};t.onabort=()=>{note('Save failed. Check browser storage.');render()}}
+example();historyView()
+function unavailable(){note('Local history unavailable. Open in a regular browser window and allow site storage.')}
+try{let req=indexedDB.open('TricJudge',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos',{keyPath:'id'});req.onerror=unavailable;req.onsuccess=()=>{db=req.result;let all=db.transaction('photos').objectStore('photos').getAll();all.onsuccess=()=>{records=all.result.reverse();historyView();render()}}}catch{unavailable()}
+</script></html>
+
+
